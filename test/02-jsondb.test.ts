@@ -770,6 +770,13 @@ describe('JsonDB', () => {
             expect(await db.getData('/')).toEqual({ matrix: [[]] })
         })
 
+        test('should leave data unchanged when deleting below a null value', async () => {
+            await db.push('/', { parent: null, list: [null] }, true)
+            await db.delete('/parent/name')
+            await db.delete('/list[0]/name')
+            expect(await db.getData('/')).toEqual({ parent: null, list: [null] })
+        })
+
         test('should reject a delete through an append segment in the middle of the path', async () => {
             await db.push('/', { users: [{ id: 1 }, { id: 2 }] }, true)
             await expect(db.delete('/users[]/id')).rejects.toMatchObject({ id: 10 })
