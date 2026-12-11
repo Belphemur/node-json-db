@@ -179,7 +179,7 @@ describe('Array Utils', () => {
                 await db.delete('/nested/0/array[0][-1][-1][-1]')
                 expect(await db.count('/nested/0/array[0][-1][-1]')).toBe(1)
                 expect(await db.getData('/nested/0/array[0][-1][-1][0]')).toBe('hij')
-                expect(await db.getData('/nested/0/array[0][-1][-1][1]')).toBeUndefined()
+                await expect(db.getData('/nested/0/array[0][-1][-1][1]')).rejects.toMatchObject({ id: 10 })
             })
 
             test('should add to the last entry when using -1', async () => {
@@ -187,6 +187,21 @@ describe('Array Utils', () => {
                 expect(await db.count('/nested/0/array[0][-1][-1]')).toBe(3)
                 expect(await db.getData('/nested/0/array[0][-1][-1][2]')).toBe('lastRecord')
             })
+        })
+        test('should not find a missing index of a nested array, like a one-level array', async () => {
+            await db.push('/nested/2/array', [[1, 2], []], true)
+            expect(await db.exists('/nested/2/array[5]')).toBe(false)
+            expect(await db.exists('/nested/2/array[0][5]')).toBe(false)
+            expect(await db.exists('/nested/2/array[1][-1]')).toBe(false)
+            expect(await db.exists('/nested/2/array[0][1]')).toBe(true)
+            await expect(db.getData('/nested/2/array[0][5]')).rejects.toMatchObject({ id: 10 })
+            expect(await db.getObjectDefault('/nested/2/array[0][5]', 'default')).toBe('default')
+        })
+        test('should throw a DataError, not a TypeError, when an inner array is missing', async () => {
+            await db.push('/nested/3/array', [[1, 2]], true)
+            await expect(db.delete('/nested/3/array[1][0]')).rejects.toMatchObject({ id: 10 })
+            await expect(db.push('/nested/3/array[1][0]', { a: 1 }, false)).rejects.toMatchObject({ id: 10 })
+            expect(await db.getData('/nested/3/array')).toEqual([[1, 2]])
         })
     })
     describe('Nested array regex', () => {

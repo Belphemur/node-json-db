@@ -137,6 +137,10 @@ export class ArrayInfo {
    * @param data
    */
   public isValid(data: KeyValue): boolean {
+    // A missing inner array means the index doesn't exist (and would throw a TypeError below)
+    if (!this.hasInnerArrays(data)) {
+      return false
+    }
     const { index, dataForProperty } =
       this.getArrayDataAndIndexFromProperty(data)
     return Object.prototype.hasOwnProperty.call(dataForProperty, index)

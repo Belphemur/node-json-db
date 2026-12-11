@@ -94,9 +94,10 @@ export class JsonDB {
                     )
                 }
                 const arrayIndex = arrayInfo.getIndex(data, true)
+                // isValid() also checks the last index of a nested array (/a[0][5])
                 const exists =
                     Object.prototype.hasOwnProperty.call(data, arrayIndex) &&
-                    (create || arrayInfo.hasInnerArrays(data))
+                    (create || arrayInfo.isValid(data))
                 if (!arrayInfo.append && exists) {
                     data = arrayInfo.getData(data)
                 } else if (create) {
@@ -396,7 +397,7 @@ export class JsonDB {
                 }
                 throw e
             }
-            // A missing last index of a nested array resolves to undefined: nothing to delete.
+            // The parent is null or undefined (e.g. /a/b when a is null): nothing to delete.
             if (dbData.data === undefined || dbData.data === null) {
                 return
             }
