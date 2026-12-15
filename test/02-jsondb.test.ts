@@ -760,6 +760,18 @@ describe('JsonDB', () => {
             expect(await db.getData('/')).toEqual({ users: [{ id: 1 }, { id: 2 }] })
         })
 
+        test('should not change other data when the array of the last segment is missing', async () => {
+            // There is no friends array in users and no items array in carts
+            await db.push('/', { users: [{ id: 1 }, { id: 2 }], carts: { '0': [1, 2] } }, true)
+            await expect(db.delete('/users/friends[1]')).rejects.toMatchObject({ id: 10 })
+            await expect(db.delete('/carts/items[0][-1]')).rejects.toMatchObject({ id: 10 })
+            await expect(db.push('/users/friends[0]', { a: 1 }, false)).rejects.toMatchObject({ id: 10 })
+            await db.push('/users/friends[1]', { id: 3 })
+            expect(await db.getData('/users[0]')).toEqual({ id: 1 })
+            expect(await db.getData('/users[1]')).toEqual({ id: 2 })
+            expect(await db.getData('/carts/0')).toEqual([1, 2])
+        })
+
         test('should leave data unchanged when deleting below a missing nested array index', async () => {
             await db.push('/', { matrix: [[]] }, true)
             const save = jest.spyOn(db, 'save')
