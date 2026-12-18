@@ -23,11 +23,22 @@ export class DBParentData {
      */
     private checkArray(deletion: boolean = false): ArrayInfo | null {
         const arrayInfo = ArrayInfo.processArray(this.parent)
-        if (arrayInfo && (!arrayInfo.append || deletion) && !arrayInfo.isValid(this.data)) {
+        if (arrayInfo && (!arrayInfo.append || deletion) && !this.isValidIndex(arrayInfo)) {
             throw new DataError("DataPath: /" + this.dataPath + ". Can't find index " + arrayInfo.index + " in array " + arrayInfo.property, 10)
         }
 
         return arrayInfo
+    }
+
+    /**
+     * Check the index in the array of the last segment (users[1] checks this.data.users).
+     * ArrayInfo gets that array, not this.data: when this.data is itself an array
+     * (/list/users[1]), ArrayInfo would use it in place of the missing users array.
+     * @param arrayInfo
+     */
+    private isValidIndex(arrayInfo: ArrayInfo): boolean {
+        const array = this.data[arrayInfo.property]
+        return Array.isArray(array) && arrayInfo.isValid(array)
     }
 
     /**
@@ -39,7 +50,8 @@ export class DBParentData {
         }
         const arrayInfo = this.checkArray()
         if (arrayInfo) {
-            return arrayInfo.getData(this.data)
+            // An append path is not checked above, so the parent can be null here
+            return arrayInfo.getData(this.data?.[arrayInfo.property])
         } else {
             return this.data[this.parent]
         }
@@ -79,7 +91,7 @@ export class DBParentData {
         }
         const arrayInfo = this.checkArray(true)
         if (arrayInfo) {
-            arrayInfo.delete(this.data)
+            arrayInfo.delete(this.data[arrayInfo.property])
         } else {
             delete this.data[this.parent]
         }
