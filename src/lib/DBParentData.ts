@@ -50,7 +50,8 @@ export class DBParentData {
         }
         const arrayInfo = this.checkArray()
         if (arrayInfo) {
-            return arrayInfo.getData(this.data[arrayInfo.property])
+            // An append path is not checked above, so the parent can be null here
+            return arrayInfo.getData(this.data?.[arrayInfo.property])
         } else {
             return this.data[this.parent]
         }
