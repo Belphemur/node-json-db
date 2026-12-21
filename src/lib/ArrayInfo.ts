@@ -109,8 +109,9 @@ export class ArrayInfo {
       })
       dataLocationToAppendTo.push(value)
     } else {
+      // data[this.property], not data: data can be an array itself (/list/users[1])
       const { index, dataForProperty } =
-        this.getArrayDataAndIndexFromProperty(data)
+        this.getArrayDataAndIndexFromProperty(data[this.property])
       if (index === -1) {
         dataForProperty.push(value)
       } else {
