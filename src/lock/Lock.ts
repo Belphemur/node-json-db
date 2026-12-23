@@ -1,5 +1,5 @@
-import { ReadWriteLock } from "#/lock/ReadWriteLock.js";
-import { TimeoutError } from "#/lock/Error.js";
+import { ReadWriteLock } from "../lock/ReadWriteLock.js";
+import { TimeoutError } from "../lock/Error.js";
 
 const lock = new ReadWriteLock();
 

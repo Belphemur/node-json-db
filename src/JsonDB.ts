@@ -1,18 +1,18 @@
-import {isPlainObject, KeyValue, merge, removeTrailingChar, setOwnProperty} from '#/lib/Utils.js'
-import {DatabaseError, DataError} from '#/lib/Errors.js'
-import {DBParentData} from '#/lib/DBParentData.js'
-import {ArrayInfo} from '#/lib/ArrayInfo.js'
-import {JsonDBConfig} from '#/lib/JsonDBConfig.js'
-import {readLockAsync, writeLockAsync} from "#/lock/Lock.js";
+import {isPlainObject, KeyValue, merge, removeTrailingChar, setOwnProperty} from './lib/Utils.js'
+import {DatabaseError, DataError} from './lib/Errors.js'
+import {DBParentData} from './lib/DBParentData.js'
+import {ArrayInfo} from './lib/ArrayInfo.js'
+import {JsonDBConfig} from './lib/JsonDBConfig.js'
+import {readLockAsync, writeLockAsync} from "./lock/Lock.js";
 
 //Export to be used by other projects that want to extend JsonDB
-export {Config, ConfigWithAdapter} from '#/lib/JsonDBConfig.js'
-export {DatabaseError, DataError} from '#/lib/Errors.js'
-export type {IAdapter} from '#/adapter/IAdapter.js'
-export type {ISerializer} from '#/adapter/data/ISerializer.js'
-export {JsonAdapter} from '#/adapter/data/JsonAdapter.js'
-export {FileAdapter} from '#/adapter/file/FileAdapter.js'
-export {DateSerializer, SetSerializer, MapSerializer, RegExpSerializer, BigIntSerializer, defaultSerializers} from '#/adapter/data/Serializers.js'
+export {Config, ConfigWithAdapter} from './lib/JsonDBConfig.js'
+export {DatabaseError, DataError} from './lib/Errors.js'
+export type {IAdapter} from './adapter/IAdapter.js'
+export type {ISerializer} from './adapter/data/ISerializer.js'
+export {JsonAdapter} from './adapter/data/JsonAdapter.js'
+export {FileAdapter} from './adapter/file/FileAdapter.js'
+export {DateSerializer, SetSerializer, MapSerializer, RegExpSerializer, BigIntSerializer, defaultSerializers} from './adapter/data/Serializers.js'
 
 type DataPath = Array<string>
 

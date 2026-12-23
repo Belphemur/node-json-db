@@ -1,4 +1,4 @@
-import { TimeoutError } from "#/lock/Error.js";
+import { TimeoutError } from "../lock/Error.js";
 
 /**
  * Lock type enumeration

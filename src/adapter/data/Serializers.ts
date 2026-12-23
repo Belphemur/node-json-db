@@ -1,4 +1,4 @@
-import {ISerializer} from "#/adapter/data/ISerializer.js";
+import {ISerializer} from "../../adapter/data/ISerializer.js";
 
 /**
  * Serializer for JavaScript Date objects.

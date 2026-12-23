@@ -1,7 +1,7 @@
-import {ArrayInfo} from "#/lib/ArrayInfo.js"
-import {DataError} from "#/lib/Errors.js"
-import {KeyValue, setOwnProperty} from "#/lib/Utils.js"
-import {JsonDB} from "#/JsonDB.js"
+import {ArrayInfo} from "../lib/ArrayInfo.js"
+import {DataError} from "../lib/Errors.js"
+import {KeyValue, setOwnProperty} from "../lib/Utils.js"
+import {JsonDB} from "../JsonDB.js"
 
 export class DBParentData {
     readonly parent?: string
