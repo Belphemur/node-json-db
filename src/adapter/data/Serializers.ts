@@ -2,7 +2,7 @@ import {ISerializer} from "#/adapter/data/ISerializer.js";
 
 /**
  * Serializer for JavaScript Date objects.
- * Serializes a Date as an ISO 8601 string.
+ * Serializes a Date as an ISO 8601 string, an invalid Date as null.
  *
  * @example
  * ```json
@@ -12,12 +12,14 @@ import {ISerializer} from "#/adapter/data/ISerializer.js";
 export class DateSerializer implements ISerializer {
     readonly type = "Date";
 
-    serialize(value: Date): string {
-        return value.toISOString();
+    serialize(value: Date): string | null {
+        // toISOString() throws for an invalid date
+        return Number.isNaN(value.getTime()) ? null : value.toISOString();
     }
 
-    deserialize(value: string): Date {
-        return new Date(value);
+    deserialize(value: string | null): Date {
+        // new Date(null) is 1970-01-01
+        return new Date(value ?? NaN);
     }
 
     test(value: any): boolean {
