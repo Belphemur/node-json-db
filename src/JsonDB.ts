@@ -55,7 +55,7 @@ export class JsonDB {
     }
 
     private async retrieveData(dataPath: DataPath, create: boolean = false): Promise<any> {
-        await this.load()
+        await this.loadData()
 
         const thisDb = this
 
@@ -368,7 +368,7 @@ export class JsonDB {
             dbData.setData(toSet)
 
             if (this.config.saveOnPush) {
-                await this.save()
+                await this.saveData()
             }
         });
 
@@ -404,7 +404,7 @@ export class JsonDB {
             dbData.delete()
 
             if (this.config.saveOnPush) {
-                await this.save()
+                await this.saveData()
             }
         });
 
@@ -423,8 +423,10 @@ export class JsonDB {
      * Reload the database from the file
      */
     public async reload(): Promise<void> {
-        this.loaded = false
-        await this.load()
+        await writeLockAsync(async () => {
+            this.loaded = false
+            await this.loadData()
+        });
     }
 
     /**
@@ -434,6 +436,24 @@ export class JsonDB {
      * @throws {DatabaseError}
      */
     public async load(): Promise<void> {
+        await writeLockAsync(() => this.loadData());
+    }
+
+    /**
+     * Manually save the database
+     * By default you can't save the database if it's not loaded
+     * @param force force the save of the database
+     * @return {Promise<void>}
+     * @throws {DatabaseError}
+     */
+    public async save(force?: boolean): Promise<void> {
+        await writeLockAsync(() => this.saveData(force));
+    }
+
+    /**
+     * Load the database if needed. The caller has to hold a lock.
+     */
+    private async loadData(): Promise<void> {
         if (this.loaded) {
             return
         }
@@ -446,13 +466,9 @@ export class JsonDB {
     }
 
     /**
-     * Manually save the database
-     * By default you can't save the database if it's not loaded
-     * @param force force the save of the database
-     * @return {Promise<void>}
-     * @throws {DatabaseError}
+     * Save the database. The caller has to hold the write lock (it can't be taken twice).
      */
-    public async save(force?: boolean): Promise<void> {
+    private async saveData(force?: boolean): Promise<void> {
         force = force || false
         if (!force && !this.loaded) {
             throw new DatabaseError("DataBase not loaded. Can't write", 7)
