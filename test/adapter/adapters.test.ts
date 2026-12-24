@@ -132,6 +132,14 @@ describe('Adapter', () => {
                 expect(readObject.myDate).toBeInstanceOf(Date);
                 expect(readObject.myDate.toString()).toBe(data.myDate.toString())
             })
+            test('should write and read an invalid date', async () => {
+                const adapter = new JsonAdapter(new MemoryAdapter());
+                await adapter.writeAsync({ myDate: new Date("not a date"), other: 1 });
+                const readObject = await adapter.readAsync();
+                expect(readObject.myDate).toBeInstanceOf(Date);
+                expect(readObject.myDate.getTime()).toBe(NaN);
+                expect(readObject.other).toBe(1);
+            })
 
 
             test('should serialize and deserialize date and other types', async () => {

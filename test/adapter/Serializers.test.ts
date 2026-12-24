@@ -28,6 +28,13 @@ describe('Serializers', () => {
             expect(result).toBeInstanceOf(Date);
             expect(result.toISOString()).toBe("2023-06-15T12:00:00.000Z");
         })
+
+        test('should keep an invalid Date', () => {
+            expect(serializer.serialize(new Date("not a date"))).toBe(null);
+            const result = serializer.deserialize(null);
+            expect(result).toBeInstanceOf(Date);
+            expect(result.getTime()).toBe(NaN);
+        })
     })
 
     describe('SetSerializer', () => {
