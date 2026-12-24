@@ -95,29 +95,67 @@ export class ArrayInfo {
    * @param value
    */
   public setData(data: KeyValue, value: any): void {
-    if (this.append) {
-      let dataLocationToAppendTo = data[this.property]
-      this.indicies.forEach((index) => {
-        if (index === '') {
-          return
-        }
-        index = +index
-        if (index === -1) {
-          index = dataLocationToAppendTo.length - 1
-        }
-        dataLocationToAppendTo = dataLocationToAppendTo[+index]
-      })
-      dataLocationToAppendTo.push(value)
+    // data[this.property], not data: data can be an array itself (/list/users[1])
+    const { index, dataForProperty } = this.getOrCreateInnerArray(data[this.property])
+    if (index === -1) {
+      dataForProperty.push(value)
     } else {
-      // data[this.property], not data: data can be an array itself (/list/users[1])
-      const { index, dataForProperty } =
-        this.getArrayDataAndIndexFromProperty(data[this.property])
+      dataForProperty[index] = value
+    }
+  }
+
+  /**
+   * Get the item to push into, for an array in the middle of the path (/users[0][]/name).
+   * A missing item is created as an empty object, a missing inner array as an empty array.
+   * @param data the array for this property
+   */
+  public getOrCreateItem(data: KeyValue): any {
+    const { index, dataForProperty } = this.getOrCreateInnerArray(data)
+    if (index === -1) {
+      dataForProperty.push({})
+      return dataForProperty[dataForProperty.length - 1]
+    }
+    if (!Object.prototype.hasOwnProperty.call(dataForProperty, index)) {
+      dataForProperty[index] = {}
+    }
+    return dataForProperty[index]
+  }
+
+  /**
+   * Get the innermost array and the index in it, -1 to add a new item.
+   * Missing inner arrays are created.
+   * @param data the array for this property
+   */
+  private getOrCreateInnerArray(data: KeyValue): any {
+    let array: any = data
+    for (const raw of this.indicies.slice(0, -1)) {
+      let index = +raw
       if (index === -1) {
-        dataForProperty.push(value)
-      } else {
-        dataForProperty[index] = value
+        if (!Array.isArray(array)) {
+          throw this.notAnArrayError()
+        }
+        index = Math.max(array.length - 1, 0)
+      }
+      // A hole in an array is saved as null
+      if (array[index] === undefined || array[index] === null) {
+        array[index] = []
+      }
+      array = array[index]
+      if (typeof array !== 'object') {
+        throw this.notAnArrayError()
       }
     }
+    const index = this.append ? -1 : +(this.indicies[this.indicies.length - 1] ?? 0)
+    if (index === -1 && !Array.isArray(array)) {
+      throw this.notAnArrayError()
+    }
+    // On an empty array, the last item (-1) is a new item
+    return { index: index === -1 && !this.append ? array.length - 1 : index, dataForProperty: array }
+  }
+
+  private notAnArrayError(): DataError {
+    const indicies = this.indicies.slice(0, -1).map((index) => `[${index}]`).join('')
+    return new DataError(`${this.property}${indicies} is not an array.`, 11)
   }
 
   /**

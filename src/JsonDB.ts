@@ -93,21 +93,11 @@ export class JsonDB {
                         11
                     )
                 }
-                const arrayIndex = arrayInfo.getIndex(data, true)
-                // isValid() also checks the last index of a nested array (/a[0][5])
-                const exists =
-                    Object.prototype.hasOwnProperty.call(data, arrayIndex) &&
-                    (create || arrayInfo.isValid(data))
-                if (!arrayInfo.append && exists) {
+                if (create) {
+                    data = arrayInfo.getOrCreateItem(data)
+                } else if (!arrayInfo.append && arrayInfo.isValid(data)) {
+                    // isValid() also checks the last index of a nested array (/a[0][5])
                     data = arrayInfo.getData(data)
-                } else if (create) {
-                    if (arrayInfo.append) {
-                        data.push({})
-                        data = data[data.length - 1]
-                    } else {
-                        data[arrayIndex] = {}
-                        data = data[arrayIndex]
-                    }
                 } else {
                     throw new DataError(
                         `DataPath: ${thisDb.config.separator}${dataPath.join(

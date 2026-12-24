@@ -203,6 +203,41 @@ describe('Array Utils', () => {
             await expect(db.push('/nested/3/array[1][0]', { a: 1 }, false)).rejects.toMatchObject({ id: 10 })
             expect(await db.getData('/nested/3/array')).toEqual([[1, 2]])
         })
+        test('should push a property into the inner array, not the outer one', async () => {
+            await db.push('/nested/4/array', [[{ id: 1 }], [{ id: 2 }]], true)
+            await db.push('/nested/4/array[0][]/id', 3)
+            await db.push('/nested/4/array[-1][]/id', 4)
+            await db.push('/nested/4/array[0][2]/id', 5)
+            await db.push('/nested/4/array[0][0]/name', 'first')
+            expect(await db.getData('/nested/4/array')).toEqual([
+                [{ id: 1, name: 'first' }, { id: 3 }, { id: 5 }],
+                [{ id: 2 }, { id: 4 }]
+            ])
+        })
+        test('should create missing inner arrays when pushing', async () => {
+            await db.push('/nested/5/a[0][0]/id', 1)
+            await db.push('/nested/5/b[0][0]', 1)
+            await db.push('/nested/5/c[0][]', 1)
+            await db.push('/nested/5/d[0][-1][]/id', 1)
+            await db.push('/nested/5/e', [null])
+            await db.push('/nested/5/e[0][1]', 1)
+            expect(await db.getData('/nested/5')).toEqual({
+                a: [[{ id: 1 }]],
+                b: [[1]],
+                c: [[1]],
+                d: [[[{ id: 1 }]]],
+                e: [[undefined, 1]]
+            })
+        })
+        test('should throw a DataError when an inner item is not an array', async () => {
+            await db.push('/nested/6/array', [1, { id: 1 }], true)
+            await expect(db.push('/nested/6/array[0][0]', 2)).rejects.toMatchObject({ id: 11 })
+            await expect(db.push('/nested/6/array[0][0]/id', 2)).rejects.toMatchObject({ id: 11 })
+            await expect(db.push('/nested/6/array[1][]', 2)).rejects.toMatchObject({ id: 11 })
+            await expect(db.push('/nested/6/array[1][-1]', 2)).rejects.toMatchObject({ id: 11 })
+            await expect(db.push('/nested/6/array[1][-1][0]', 2)).rejects.toMatchObject({ id: 11 })
+            expect(await db.getData('/nested/6/array')).toEqual([1, { id: 1 }])
+        })
     })
     describe('Nested array regex', () => {
         // Test added to play with the regex
