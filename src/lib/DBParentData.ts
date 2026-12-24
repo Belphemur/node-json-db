@@ -53,7 +53,10 @@ export class DBParentData {
             // An append path is not checked above, so the parent can be null here
             return arrayInfo.getData(this.data?.[arrayInfo.property])
         } else {
-            return this.data[this.parent]
+            // Only own keys count: every object inherits `constructor`, `toString`, etc.
+            return Object.prototype.hasOwnProperty.call(this.data, this.parent)
+                ? this.data[this.parent]
+                : undefined
         }
     }
 
