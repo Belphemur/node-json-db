@@ -150,6 +150,16 @@ describe('JsonDB', () => {
             expect(await db.getData("@mergeProto@other")).toBe(1)
         })
 
+        test('should merge an array into a missing key named like an Object.prototype member', async () => {
+            for (const key of Object.getOwnPropertyNames(Object.prototype)) {
+                await db.push(`@mergeInherited@${key}`, [1], false)
+                await db.push(`@mergeInherited@${key}`, [2], false)
+                expect(await db.getData(`@mergeInherited@${key}`)).toEqual([1, 2])
+            }
+            expect(Object.getPrototypeOf(await db.getData("@mergeInherited"))).toBe(Object.prototype)
+            await db.delete("@mergeInherited")
+        })
+
         test('should delete data stored under a __proto__ key', async () => {
             await db.push("@delProto@__proto__@name", "Haas")
             await db.push("@delProto@team", "F1")
