@@ -284,6 +284,22 @@ describe('JsonDB', () => {
             }
         })
 
+        test('should remove a trailing separator longer than one character', async () => {
+            db = new JsonDB(new Config(testFile, true, false, '::'))
+            await db.push("::users::bob::", { age: 1 })
+            expect(await db.getData("::")).toEqual({ users: { bob: { age: 1 } } })
+            expect(await db.getData("::users::bob::")).toEqual({ age: 1 })
+            await db.delete("::users::bob::")
+            expect(await db.getData("::")).toEqual({ users: {} })
+        })
+
+        test('should not read an overlap with the root separator as a trailing separator', async () => {
+            db = new JsonDB(new Config(testFile, true, false, '::'))
+            await db.push("::users", ["bob"])
+            await db.push(":::", "colon")
+            expect(await db.getData("::")).toEqual({ users: ["bob"], ":": "colon" })
+        })
+
         test('should merge the data at dataPath', async () => {
             await db.push("@test@test", ['overriden'])
             await db.push("@test@test", ['test2'], false)
