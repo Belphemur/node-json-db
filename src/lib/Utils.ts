@@ -73,9 +73,14 @@ export const setOwnProperty = (target: any, key: string | number, value: any): v
     target[key] = value
 }
 
+/**
+ * Remove one trailing separator, which can be longer than one character.
+ * A path too short to hold a root and a trailing separator is kept:
+ * with the separator `::`, the path `:::` is the root and the key `:`.
+ */
 export const removeTrailingChar = (dataPath: string, trailing: string): string => {
-    if (dataPath.length > 1 && dataPath.endsWith(trailing)) {
-        return dataPath.substring(0, dataPath.length - 1)
+    if (dataPath.length >= trailing.length * 2 && dataPath.endsWith(trailing)) {
+        return dataPath.substring(0, dataPath.length - trailing.length)
     }
     return dataPath
 }
