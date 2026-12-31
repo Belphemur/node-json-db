@@ -831,6 +831,14 @@ describe('JsonDB', () => {
             db = new JsonDB(new Config(testFile, true))
         })
 
+        test('should find entries in an object with a null prototype', async () => {
+            const groups = Object.assign(Object.create(null), { red: ['apple'], green: ['pear'] })
+            await db.push('/groups', groups)
+
+            const result = await db.find<string[]>('/groups', (_, key) => key === 'green')
+            expect(result).toEqual(['pear'])
+        })
+
         test('should be able to find the wanted info in object',
             async () => {
                 await db.push('/find/id-0', { test: 'hello' })
@@ -857,6 +865,14 @@ describe('JsonDB', () => {
         let db: JsonDB
         beforeEach(() => {
             db = new JsonDB(new Config(testFile, true))
+        })
+
+        test('should filter entries in an object with a null prototype', async () => {
+            const groups = Object.assign(Object.create(null), { red: ['apple'], green: ['pear'] })
+            await db.push('/groups', groups)
+
+            const result = await db.filter<string[]>('/groups', (_, key) => key === 'green')
+            expect(result).toEqual([['pear']])
         })
 
         test('should be able to filter object matching filter', async () => {
