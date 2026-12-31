@@ -273,7 +273,7 @@ export class JsonDB {
         if (Array.isArray(result)) {
             return result.filter(callback) as T[]
         }
-        if (result instanceof Object) {
+        if (result === Object(result)) {
             const entries = Object.entries(result)
             const found = entries.filter((entry: [string, any]) => {
                 return callback(entry[1], entry[0])
@@ -307,7 +307,7 @@ export class JsonDB {
         if (Array.isArray(result)) {
             return result.find(callback) as T
         }
-        if (result instanceof Object) {
+        if (result === Object(result)) {
             const entries = Object.entries(result)
             const found = entries.find((entry: Array<any>) => {
                 return callback(entry[1], entry[0])
